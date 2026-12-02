@@ -2394,7 +2394,7 @@ Whenever a [=WebTransport stream=] associated with a {{WebTransportSendStream}} 
 [=stream-signal/receiving aborted=] signal from the server, run these steps:
 
 1. Let |transport| be |stream|.{{WebTransportSendStream/[[Transport]]}}.
-1. Let |code| be the application protocol error code attached to the [=stream-signal/receiving aborted=] signal.
+1. Let |code| be the application protocol error code attached to the [=stream-signal/receiving aborted=] signal, if available, or null otherwise.
 
    Note: Valid values of |code| are from 0 to 4294967295 inclusive. If the [=underlying connection=] is
    using HTTP/3, the code will be encoded to a number in [0x52e4a40fa8db, 0x52e5ac983162] as decribed in
@@ -2723,7 +2723,7 @@ Whenever a [=WebTransport stream=] associated with a {{WebTransportReceiveStream
 [=stream-signal/sending aborted=] signal from the server, run these steps:
 
 1. Let |transport| be |stream|.{{WebTransportReceiveStream/[[Transport]]}}.
-1. Let |code| be the application protocol error code attached to the [=stream-signal/sending aborted=] signal.
+1. Let |code| be the application protocol error code attached to the [=stream-signal/sending aborted=] signal, if available, or null otherwise.
 
    Note: Valid values of |code| are from 0 to 4294967295 inclusive. If the [=underlying connection=] is
    using HTTP/3, the code will be encoded to a number in [0x52e4a40fa8db, 0x52e5ac983162] as decribed in
