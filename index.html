@@ -7,7 +7,7 @@
   <link href="https://www.w3.org/StyleSheets/TR/2021/W3C-ED" rel="stylesheet">
   <meta content="Bikeshed version e0b165ae4, updated Mon Nov 2 15:16:49 2026 -0800" name="generator">
   <link href="https://www.w3.org/TR/webtransport/" rel="canonical">
-  <meta content="0e3fb0802cf9ddd5353e35d6b72a6634f861aade" name="revision">
+  <meta content="52f63bba7b9e01d793a36c84864c43f342ba4871" name="revision">
   <meta content="dark light" name="color-scheme">
   <link href="https://www.w3.org/StyleSheets/TR/2021/dark.css" media="(prefers-color-scheme: dark)" rel="stylesheet" type="text/css">
 <style>/* Boilerplate: style-autolinks */
@@ -780,7 +780,7 @@ var[data-var-color="6"] { --var-vg: #FFBCF2; }
 </p>
    <h1 class="no-ref p-name" id="title">WebTransport</h1>
    <p id="w3c-state"><a href="https://www.w3.org/standards/types/#ED">Editor’s Draft</a>,
-    <time class="dt-updated" datetime="2026-12-02">2 December 2026</time></p>
+    <time class="dt-updated" datetime="2026-12-04">4 December 2026</time></p>
    <details open>
     <summary>More details about this document</summary>
     <div data-fill-with="spec-metadata">
@@ -2154,13 +2154,19 @@ agent MUST run the following steps:
  <a data-link-type="biblio" href="#biblio-web-transport-overview" title="WebTransport Protocol Framework">[WEB-TRANSPORT-OVERVIEW]</a>
  <a href="https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-overview-11/#section-3.1">Section 3.1</a>.</p>
      <li data-md>
-      <p>Let <var>anticipatedConcurrentIncomingUnidirectionalStreams</var> be <code class="idl"><a data-link-type="idl" href="#dom-webtransport-webtransport-url-options-options" id="ref-for-dom-webtransport-webtransport-url-options-options⑤">options</a></code>’s
+      <p>Let <var>headers</var> be a new <code class="idl"><a data-link-type="idl" href="https://fetch.spec.whatwg.org/#headers" id="ref-for-headers②">Headers</a></code> object <a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-headers-fill" id="ref-for-concept-headers-fill">filled</a> with
+ <code class="idl"><a data-link-type="idl" href="#dom-webtransport-webtransport-url-options-options" id="ref-for-dom-webtransport-webtransport-url-options-options⑤">options</a></code>["<code class="idl"><a data-link-type="idl" href="#dom-webtransportoptions-headers" id="ref-for-dom-webtransportoptions-headers">headers</a></code>"].</p>
+     <li data-md>
+      <p>For each <var>header</var> of <var>headers</var>’s <a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-headers-header-list" id="ref-for-concept-headers-header-list">header list</a>, if <var>header</var>’s <a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-header-name" id="ref-for-concept-header-name">name</a> is a
+ <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#byte-case-insensitive" id="ref-for-byte-case-insensitive">byte-case-insensitive</a> match for <code>WT-Available-Protocols</code>, then <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#dfn-throw" id="ref-for-dfn-throw①⓪">throw</a> a <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#exceptiondef-typeerror" id="ref-for-exceptiondef-typeerror③">TypeError</a></code>.</p>
+     <li data-md>
+      <p>Let <var>anticipatedConcurrentIncomingUnidirectionalStreams</var> be <code class="idl"><a data-link-type="idl" href="#dom-webtransport-webtransport-url-options-options" id="ref-for-dom-webtransport-webtransport-url-options-options⑥">options</a></code>’s
  <code class="idl"><a data-link-type="idl" href="#dom-webtransportoptions-anticipatedconcurrentincomingunidirectionalstreams" id="ref-for-dom-webtransportoptions-anticipatedconcurrentincomingunidirectionalstreams">anticipatedConcurrentIncomingUnidirectionalStreams</a></code>.</p>
      <li data-md>
-      <p>Let <var>anticipatedConcurrentIncomingBidirectionalStreams</var> be <code class="idl"><a data-link-type="idl" href="#dom-webtransport-webtransport-url-options-options" id="ref-for-dom-webtransport-webtransport-url-options-options⑥">options</a></code>’s
+      <p>Let <var>anticipatedConcurrentIncomingBidirectionalStreams</var> be <code class="idl"><a data-link-type="idl" href="#dom-webtransport-webtransport-url-options-options" id="ref-for-dom-webtransport-webtransport-url-options-options⑦">options</a></code>’s
  <code class="idl"><a data-link-type="idl" href="#dom-webtransportoptions-anticipatedconcurrentincomingbidirectionalstreams" id="ref-for-dom-webtransportoptions-anticipatedconcurrentincomingbidirectionalstreams">anticipatedConcurrentIncomingBidirectionalStreams</a></code>.</p>
      <li data-md>
-      <p>Let <var>datagramsReadableType</var> be <code class="idl"><a data-link-type="idl" href="#dom-webtransport-webtransport-url-options-options" id="ref-for-dom-webtransport-webtransport-url-options-options⑦">options</a></code>’s
+      <p>Let <var>datagramsReadableType</var> be <code class="idl"><a data-link-type="idl" href="#dom-webtransport-webtransport-url-options-options" id="ref-for-dom-webtransport-webtransport-url-options-options⑧">options</a></code>’s
  <code class="idl"><a data-link-type="idl" href="#dom-webtransportoptions-datagramsreadabletype" id="ref-for-dom-webtransportoptions-datagramsreadabletype">datagramsReadableType</a></code>.</p>
      <li data-md>
       <p>Let <var>incomingDatagrams</var> be a <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#new" id="ref-for-new②">new</a> <code class="idl"><a data-link-type="idl" href="https://streams.spec.whatwg.org/#readablestream" id="ref-for-readablestream⑦">ReadableStream</a></code>.</p>
@@ -2277,20 +2283,11 @@ agent MUST run the following steps:
       <p>Set <var>request</var>’s <a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-request-method" id="ref-for-concept-request-method">method</a> to "<code>CONNECT</code>", and set the method’s associated
  <code>:protocol</code> <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="pseudo-header">pseudo-header</dfn> to <code>"webtransport"</code>.</p>
      <li data-md>
-      <p>Let <var>headers</var> be a new <code class="idl"><a data-link-type="idl" href="https://fetch.spec.whatwg.org/#headers" id="ref-for-headers②">Headers</a></code> object <a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-headers-fill" id="ref-for-concept-headers-fill">filled</a> with
- <code class="idl"><a data-link-type="idl" href="#dom-webtransport-webtransport-url-options-options" id="ref-for-dom-webtransport-webtransport-url-options-options⑧">options</a></code>["<code class="idl"><a data-link-type="idl" href="#dom-webtransportoptions-headers" id="ref-for-dom-webtransportoptions-headers">headers</a></code>"].</p>
-     <li data-md>
-      <p>Let <var>requestHeaders</var> be a new <code class="idl"><a data-link-type="idl" href="https://fetch.spec.whatwg.org/#headers" id="ref-for-headers③">Headers</a></code> object whose <a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-headers-header-list" id="ref-for-concept-headers-header-list">header list</a> is
+      <p>Let <var>requestHeaders</var> be a new <code class="idl"><a data-link-type="idl" href="https://fetch.spec.whatwg.org/#headers" id="ref-for-headers③">Headers</a></code> object whose <a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-headers-header-list" id="ref-for-concept-headers-header-list①">header list</a> is
  <var>request</var>’s <a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-request-header-list" id="ref-for-concept-request-header-list">header list</a> and <a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-headers-guard" id="ref-for-concept-headers-guard">guard</a> is "<code>request</code>".</p>
      <li data-md>
-      <p>For each <var>header</var> of <var>headers</var>’s <a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-headers-header-list" id="ref-for-concept-headers-header-list①">header list</a>:</p>
-      <ol>
-       <li data-md>
-        <p>If <var>header</var>’s <a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-header-name" id="ref-for-concept-header-name">name</a> is a <a data-link-type="dfn" href="https://infra.spec.whatwg.org/#byte-case-insensitive" id="ref-for-byte-case-insensitive">byte-case-insensitive</a> match for
- <code>WT-Available-Protocols</code>, then throw a <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#exceptiondef-typeerror" id="ref-for-exceptiondef-typeerror③">TypeError</a></code>.</p>
-       <li data-md>
-        <p><a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-headers-append" id="ref-for-concept-headers-append">append</a> <var>header</var> to <var>requestHeaders</var>.</p>
-      </ol>
+      <p>For each <var>header</var> of <var>headers</var>’s <a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-headers-header-list" id="ref-for-concept-headers-header-list②">header list</a>, <a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-headers-append" id="ref-for-concept-headers-append">append</a> <var>header</var> to
+ <var>requestHeaders</var>.</p>
       <p class="note" role="note"><span class="marker">Note:</span> Headers are subject to Fetch’s
   <a href="https://fetch.spec.whatwg.org/#forbidden-request-header">forbidden request-header</a>
   restrictions.</p>
@@ -2433,7 +2430,7 @@ To <dfn class="dfn-paneled" data-dfn-type="dfn" data-noexport id="process-a-webt
         <p><a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-header-list-delete" id="ref-for-concept-header-list-delete">Delete</a> "<code>wt-protocol</code>" from <var>responseHeaders</var>.</p>
        <li data-md>
         <p>Set <var>transport</var>.<code class="idl"><a data-link-type="idl" href="#dom-webtransport-responseheaders-slot" id="ref-for-dom-webtransport-responseheaders-slot①">[[ResponseHeaders]]</a></code> to a new <code class="idl"><a data-link-type="idl" href="https://fetch.spec.whatwg.org/#headers" id="ref-for-headers④">Headers</a></code> object, whose
- <a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-headers-header-list" id="ref-for-concept-headers-header-list②">header list</a> is <var>responseHeaders</var> and guard is "<code>immutable</code>".</p>
+ <a data-link-type="dfn" href="https://fetch.spec.whatwg.org/#concept-headers-header-list" id="ref-for-concept-headers-header-list③">header list</a> is <var>responseHeaders</var> and guard is "<code>immutable</code>".</p>
        <li data-md>
         <p>Set <var>transport</var>.<code class="idl"><a data-link-type="idl" href="#dom-webtransport-protocol-slot" id="ref-for-dom-webtransport-protocol-slot①">[[Protocol]]</a></code> to either the string value of the negotiated application
  protocol if present, following <a data-link-type="biblio" href="#biblio-web-transport-overview" title="WebTransport Protocol Framework">[WEB-TRANSPORT-OVERVIEW]</a>
@@ -2938,7 +2935,7 @@ the application will receive the number of streams it anticipates.</p>
       <ol>
        <li data-md>
         <p>If <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this④④">this</a>.<code class="idl"><a data-link-type="idl" href="#dom-webtransport-state-slot" id="ref-for-dom-webtransport-state-slot③②">[[State]]</a></code> is <code>"closed"</code> or <code>"failed"</code>,
-  <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#dfn-throw" id="ref-for-dfn-throw①⓪">throw</a> an <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#invalidstateerror" id="ref-for-invalidstateerror①⑥">InvalidStateError</a></code>.</p>
+  <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#dfn-throw" id="ref-for-dfn-throw①①">throw</a> an <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#invalidstateerror" id="ref-for-invalidstateerror①⑥">InvalidStateError</a></code>.</p>
        <li data-md>
         <p>Return the result of <a data-link-type="dfn" href="#webtransportsendgroup-create" id="ref-for-webtransportsendgroup-create">creating</a> a <code class="idl"><a data-link-type="idl" href="#webtransportsendgroup" id="ref-for-webtransportsendgroup⑤">WebTransportSendGroup</a></code> with <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this④⑤">this</a>.</p>
       </ol>
@@ -3562,7 +3559,7 @@ data to the server.</p>
        <li data-md>
         <p>If <var>value</var> is non-null, and
   <var>value</var>.<code class="idl"><a data-link-type="idl" href="#dom-webtransportsendgroup-transport-slot" id="ref-for-dom-webtransportsendgroup-transport-slot④">[[Transport]]</a></code> is not
-  <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this④⑦">this</a>.<code class="idl"><a data-link-type="idl" href="#dom-webtransportsendstream-transport-slot" id="ref-for-dom-webtransportsendstream-transport-slot">[[Transport]]</a></code>, <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#dfn-throw" id="ref-for-dfn-throw①①">throw</a>
+  <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this④⑦">this</a>.<code class="idl"><a data-link-type="idl" href="#dom-webtransportsendstream-transport-slot" id="ref-for-dom-webtransportsendstream-transport-slot">[[Transport]]</a></code>, <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#dfn-throw" id="ref-for-dfn-throw①②">throw</a>
   an <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#invalidstateerror" id="ref-for-invalidstateerror①⑦">InvalidStateError</a></code>.</p>
        <li data-md>
         <p>Set <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this④⑧">this</a>.<code class="idl"><a data-link-type="idl" href="#dom-webtransportsendstream-sendgroup-slot" id="ref-for-dom-webtransportsendstream-sendgroup-slot①">[[SendGroup]]</a></code> to <var>value</var>.</p>
@@ -4545,7 +4542,7 @@ adds two methods.</p>
         <p>Let <var>stream</var> be
   <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#this" id="ref-for-this⑥④">this</a>.<a href="https://streams.spec.whatwg.org/#writablestreamdefaultwriter-stream">stream</a>.</p>
        <li data-md>
-        <p>If <var>stream</var> is undefined, <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#dfn-throw" id="ref-for-dfn-throw①②">throw</a> a <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#exceptiondef-typeerror" id="ref-for-exceptiondef-typeerror⑧">TypeError</a></code>.</p>
+        <p>If <var>stream</var> is undefined, <a data-link-type="dfn" href="https://webidl.spec.whatwg.org/#dfn-throw" id="ref-for-dfn-throw①③">throw</a> a <code class="idl"><a data-link-type="idl" href="https://webidl.spec.whatwg.org/#exceptiondef-typeerror" id="ref-for-exceptiondef-typeerror⑧">TypeError</a></code>.</p>
        <li data-md>
         <p>Set <var>stream</var>.<code class="idl"><a data-link-type="idl" href="#dom-webtransportsendstream-committedoffset-slot" id="ref-for-dom-webtransportsendstream-committedoffset-slot③">[[CommittedOffset]]</a></code>
   to the value of <var>stream</var>.<code class="idl"><a data-link-type="idl" href="#dom-webtransportsendstream-byteswritten-slot" id="ref-for-dom-webtransportsendstream-byteswritten-slot③">[[BytesWritten]]</a></code>.</p>
@@ -6470,7 +6467,7 @@ function parseHTML(markup) {
 {
 let dfnPanelData = {
 "00c8c5e6": {"dfnID":"00c8c5e6","dfnText":"DOMHighResTimeStamp","external":true,"refSections":[{"refs":[{"id":"ref-for-typedefdef-domhighrestimestamp"},{"id":"ref-for-typedefdef-domhighrestimestamp\u2460"},{"id":"ref-for-typedefdef-domhighrestimestamp\u2461"},{"id":"ref-for-typedefdef-domhighrestimestamp\u2462"},{"id":"ref-for-typedefdef-domhighrestimestamp\u2463"},{"id":"ref-for-typedefdef-domhighrestimestamp\u2464"}],"title":"6.13. WebTransportConnectionStats Dictionary"}],"url":"https://w3c.github.io/hr-time/#typedefdef-domhighrestimestamp"},
-"0298c08c": {"dfnID":"0298c08c","dfnText":"header list (for Headers)","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-headers-header-list"},{"id":"ref-for-concept-headers-header-list\u2460"},{"id":"ref-for-concept-headers-header-list\u2461"}],"title":"6.2. Constructor"}],"url":"https://fetch.spec.whatwg.org/#concept-headers-header-list"},
+"0298c08c": {"dfnID":"0298c08c","dfnText":"header list (for Headers)","external":true,"refSections":[{"refs":[{"id":"ref-for-concept-headers-header-list"},{"id":"ref-for-concept-headers-header-list\u2460"},{"id":"ref-for-concept-headers-header-list\u2461"},{"id":"ref-for-concept-headers-header-list\u2462"}],"title":"6.2. Constructor"}],"url":"https://fetch.spec.whatwg.org/#concept-headers-header-list"},
 "0303e8e5": {"dfnID":"0303e8e5","dfnText":"UTF-8 encode","external":true,"refSections":[{"refs":[{"id":"ref-for-utf-8-encode"},{"id":"ref-for-utf-8-encode\u2460"}],"title":"6.4. Methods"}],"url":"https://encoding.spec.whatwg.org/#utf-8-encode"},
 "04dc6c33": {"dfnID":"04dc6c33","dfnText":"closeAlgorithm","external":true,"refSections":[{"refs":[{"id":"ref-for-writablestream-set-up-closealgorithm"}],"title":"7.4. Procedures"}],"url":"https://streams.spec.whatwg.org/#writablestream-set-up-closealgorithm"},
 "06a6db54": {"dfnID":"06a6db54","dfnText":"enqueue","external":true,"refSections":[{"refs":[{"id":"ref-for-queue-enqueue"}],"title":"4.3. Procedures"},{"refs":[{"id":"ref-for-queue-enqueue\u2460"}],"title":"5.4. Procedures"}],"url":"https://infra.spec.whatwg.org/#queue-enqueue"},
@@ -6604,7 +6601,7 @@ let dfnPanelData = {
 "b0fcb8d7": {"dfnID":"b0fcb8d7","dfnText":"UTF-8 decode","external":true,"refSections":[{"refs":[{"id":"ref-for-utf-8-decode"}],"title":"6.6. Session termination not initiated by the client"}],"url":"https://encoding.spec.whatwg.org/#utf-8-decode"},
 "b3cf1c94": {"dfnID":"b3cf1c94","dfnText":"close","external":true,"refSections":[{"refs":[{"id":"ref-for-readablestream-close"},{"id":"ref-for-readablestream-close\u2460"},{"id":"ref-for-readablestream-close\u2461"}],"title":"6.5. Procedures"},{"refs":[{"id":"ref-for-readablestream-close\u2462"}],"title":"9.3. Procedures"}],"url":"https://streams.spec.whatwg.org/#readablestream-close"},
 "b484b574": {"dfnID":"b484b574","dfnText":"ReadableStreamBYOBReader","external":true,"refSections":[{"refs":[{"id":"ref-for-readablestreambyobreader"}],"title":"6.9. Configuration"}],"url":"https://streams.spec.whatwg.org/#readablestreambyobreader"},
-"b4cfa5ce": {"dfnID":"b4cfa5ce","dfnText":"throw","external":true,"refSections":[{"refs":[{"id":"ref-for-dfn-throw"}],"title":"4.2. Attributes"},{"refs":[{"id":"ref-for-dfn-throw\u2460"},{"id":"ref-for-dfn-throw\u2461"}],"title":"5.2. Methods"},{"refs":[{"id":"ref-for-dfn-throw\u2462"},{"id":"ref-for-dfn-throw\u2463"}],"title":"5.3. Attributes"},{"refs":[{"id":"ref-for-dfn-throw\u2464"},{"id":"ref-for-dfn-throw\u2465"},{"id":"ref-for-dfn-throw\u2466"},{"id":"ref-for-dfn-throw\u2467"},{"id":"ref-for-dfn-throw\u2468"}],"title":"6.2. Constructor"},{"refs":[{"id":"ref-for-dfn-throw\u2460\u24ea"}],"title":"6.4. Methods"},{"refs":[{"id":"ref-for-dfn-throw\u2460\u2460"}],"title":"7.1. Attributes"},{"refs":[{"id":"ref-for-dfn-throw\u2460\u2461"}],"title":"11.1. Methods"}],"url":"https://webidl.spec.whatwg.org/#dfn-throw"},
+"b4cfa5ce": {"dfnID":"b4cfa5ce","dfnText":"throw","external":true,"refSections":[{"refs":[{"id":"ref-for-dfn-throw"}],"title":"4.2. Attributes"},{"refs":[{"id":"ref-for-dfn-throw\u2460"},{"id":"ref-for-dfn-throw\u2461"}],"title":"5.2. Methods"},{"refs":[{"id":"ref-for-dfn-throw\u2462"},{"id":"ref-for-dfn-throw\u2463"}],"title":"5.3. Attributes"},{"refs":[{"id":"ref-for-dfn-throw\u2464"},{"id":"ref-for-dfn-throw\u2465"},{"id":"ref-for-dfn-throw\u2466"},{"id":"ref-for-dfn-throw\u2467"},{"id":"ref-for-dfn-throw\u2468"},{"id":"ref-for-dfn-throw\u2460\u24ea"}],"title":"6.2. Constructor"},{"refs":[{"id":"ref-for-dfn-throw\u2460\u2460"}],"title":"6.4. Methods"},{"refs":[{"id":"ref-for-dfn-throw\u2460\u2461"}],"title":"7.1. Attributes"},{"refs":[{"id":"ref-for-dfn-throw\u2460\u2462"}],"title":"11.1. Methods"}],"url":"https://webidl.spec.whatwg.org/#dfn-throw"},
 "b6ae1c4e": {"dfnID":"b6ae1c4e","dfnText":"readable byte stream","external":true,"refSections":[{"refs":[{"id":"ref-for-readable-byte-stream"},{"id":"ref-for-readable-byte-stream\u2460"}],"title":"6.9. Configuration"},{"refs":[{"id":"ref-for-readable-byte-stream\u2461"}],"title":"9. Interface WebTransportReceiveStream"},{"refs":[{"id":"ref-for-readable-byte-stream\u2462"}],"title":"15.4. Receiving datagrams with a BYOB reader"},{"refs":[{"id":"ref-for-readable-byte-stream\u2463"}],"title":"15.7. Receiving a stream with a BYOB reader"}],"url":"https://streams.spec.whatwg.org/#readable-byte-stream"},
 "b6ae4501": {"dfnID":"b6ae4501","dfnText":"networking task source","external":true,"refSections":[{"refs":[{"id":"ref-for-networking-task-source"}],"title":"6.5. Procedures"}],"url":"https://html.spec.whatwg.org/multipage/webappapis.html#networking-task-source"},
 "b75bb3bd": {"dfnID":"b75bb3bd","dfnText":"SecureContext","external":true,"refSections":[{"refs":[{"id":"ref-for-SecureContext"}],"title":"4. WebTransportDatagramsWritable Interface"},{"refs":[{"id":"ref-for-SecureContext\u2460"}],"title":"5. WebTransportDatagramDuplexStream Interface"},{"refs":[{"id":"ref-for-SecureContext\u2461"}],"title":"6. WebTransport Interface"},{"refs":[{"id":"ref-for-SecureContext\u2462"}],"title":"7. Interface WebTransportSendStream"},{"refs":[{"id":"ref-for-SecureContext\u2463"}],"title":"8. Interface WebTransportSendGroup"},{"refs":[{"id":"ref-for-SecureContext\u2464"}],"title":"9. Interface WebTransportReceiveStream"},{"refs":[{"id":"ref-for-SecureContext\u2465"}],"title":"10. Interface WebTransportBidirectionalStream"},{"refs":[{"id":"ref-for-SecureContext\u2466"}],"title":"11. WebTransportWriter Interface"},{"refs":[{"id":"ref-for-SecureContext\u2467"}],"title":"12. WebTransportError Interface"}],"url":"https://webidl.spec.whatwg.org/#SecureContext"},
