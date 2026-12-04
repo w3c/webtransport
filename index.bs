@@ -2453,7 +2453,8 @@ Whenever a [=WebTransport stream=] associated with a {{WebTransportSendStream}} 
 ## `WebTransportSendStreamStats` Dictionary ##  {#send-stream-stats}
 
 The <dfn dictionary>WebTransportSendStreamStats</dfn> dictionary includes information
-on stats specific to one {{WebTransportSendStream}}.
+on stats specific to one {{WebTransportSendStream}}, or the sum of these stats
+over the streams in a {{WebTransportSendGroup}}.
 
 <pre class="idl">
 dictionary WebTransportSendStreamStats {
@@ -2528,9 +2529,10 @@ A {{WebTransportSendGroup}} is always created by the
      1. Let |streams| be all {{WebTransportSendStream}}s whose
        {{WebTransportSendStream/[[SendGroup]]}} is [=this=].
      1. Run the following steps [=in parallel=]:
-         1. Let |gatheredStats| be the [=list=] of aggregated stats from all
-            streams in |streams| needed to populate the
-            [=dictionary members=] of {{WebTransportSendStreamStats}} accurately.
+         1. Let |gatheredStats| be the [=list=] of stats needed to populate the
+            [=dictionary members=] of {{WebTransportSendStreamStats}} accurately,
+            where each member is the sum of that member's value over all streams
+            in |streams|.
          1. [=Queue a network task=] with |transport| to run the following steps:
            1. Let |stats| be a [=new=] {{WebTransportSendStreamStats}} object.
            1. For each [=dictionary members|member=] |member| of |stats| that
@@ -2538,6 +2540,12 @@ A {{WebTransportSendGroup}} is always created by the
                the corresponding [=map/entries|entry=] in |gatheredStats|.
            1. [=Resolve=] |p| with |stats|.
      1. Return |p|.
+
+   Note: |streams| includes streams that are closed, reset or aborted. A result
+   can be lower than an earlier one if streams leave the group via their
+   {{WebTransportSendStream/sendGroup}} setter. Because stats advance between
+   calls, a result can differ from the sum of separate per-stream
+   {{WebTransportSendStream/getStats()}} calls.
 
 </div>
 
