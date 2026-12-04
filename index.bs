@@ -141,8 +141,9 @@ specification uses that specification and terminology.
 
 # Protocol concepts # {#protocol-concepts}
 
-There are two main protocol concepts for WebTransport: sessions and streams. Each [=WebTransport
-session=] can contain multiple [=WebTransport streams=].
+There are three main protocol concepts for WebTransport: sessions, streams, and datagrams.
+Each [=WebTransport session=] can contain multiple [=WebTransport streams=] and
+[=WebTransport datagrams=].
 
 These should not be confused with [=protocol names=] which is an application-level API construct.
 
@@ -162,16 +163,6 @@ A [=WebTransport session=] has the following capabilities defined in [[!WEB-TRAN
   </tr>
  </thead>
  <tbody>
-  <tr>
-   <td><dfn>send a [datagram](https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-overview-11#name-datagrams)</dfn>
-   <td>[[!WEB-TRANSPORT-OVERVIEW]]
-   [Section 4.2](https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-overview-11#section-4.2-6.2.1)
-  </tr>
-  <tr>
-   <td><dfn>receive a [datagram](https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-overview-11#name-datagrams)</dfn>
-   <td>[[!WEB-TRANSPORT-OVERVIEW]]
-   [Section 4.2](https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-overview-11#section-4.2-6.4.1)
-  </tr>
   <tr>
    <td><dfn>create an [=stream/outgoing unidirectional=] stream</dfn>
    <td>[[!WEB-TRANSPORT-OVERVIEW]]
@@ -322,10 +313,45 @@ A [=WebTransport stream=] has the following signals:
  </tbody>
 </table>
 
+## WebTransport datagram ## {#webtransport-datagram}
+
+A <dfn for="protocol">WebTransport datagram</dfn> is a concept for an unreliable, size-limited
+message on a [=WebTransport session=], as described in [[!WEB-TRANSPORT-OVERVIEW]]
+[Section 4.2](https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-overview-11#section-4.2).
+
+<div class=note>
+Unlike [=WebTransport stream | streams=], datagrams preserve message boundaries:
+each datagram arrives whole or not at all.
+Datagrams might be lost or arrive out of order, and aren't retransmitted.
+</div>
+
+A [=WebTransport datagram=] has the following capabilities:
+
+<table class="data" dfn-for="datagram">
+ <thead>
+  <tr>
+   <th>capability
+   <th>definition
+  </tr>
+ </thead>
+ <tbody>
+  <tr>
+   <td><dfn>send</dfn> a datagram on a [=WebTransport session=]
+   <td>[[!WEB-TRANSPORT-OVERVIEW]]
+   [Section 4.2](https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-overview-11#section-4.2-6.2.1)
+  </tr>
+  <tr>
+   <td><dfn>receive</dfn> a datagram on a [=WebTransport session=]
+   <td>[[!WEB-TRANSPORT-OVERVIEW]]
+   [Section 4.2](https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-overview-11#section-4.2-6.4.1)
+  </tr>
+ </tbody>
+</table>
+
 # `WebTransportDatagramsWritable` Interface #  {#datagram-writable}
 
 A <dfn interface>WebTransportDatagramsWritable</dfn> is a {{WritableStream}} providing outgoing streaming
-features to [=send a datagram | send datagrams=].
+features to [=datagram/send=] datagrams.
 
 <pre class="idl">
 [Exposed=(Window,Worker), SecureContext, Transferable]
@@ -387,8 +413,8 @@ A {{WebTransportDatagramsWritable}} object has the following internal slot.
     :: |sendGroup|
     : {{WebTransportDatagramsWritable/[[SendOrder]]}}
     :: |sendOrder|
- 1. Let |writeDatagramsAlgorithm| be an action that runs [=writeDatagrams=] with
-    |transport| and |stream|.
+ 1. Let |writeDatagramsAlgorithm| be an action that, given |data|, returns the result of running
+    [=writeDatagrams=] with |transport| and |stream| as parameters and |data| as input.
  1. [=WritableStream/Set up=] |stream| with [=WritableStream/set up/writeAlgorithm=]
     set to |writeDatagramsAlgorithm|.
  1. [=set/Append=] |stream| to
@@ -431,7 +457,7 @@ The <dfn>writeDatagrams</dfn> algorithm is given a |transport| and |writable| as
 1. Let |timestamp| be a timestamp representing now.
 1. If |data| is not a {{BufferSource}} object, then return [=a promise rejected with=] a {{TypeError}}.
 1. Let |duplex| be |transport|.{{[[Datagrams]]}}.
-1. If |duplex|.{{[[OutgoingMaxDatagramSize]]}} is less than |data|'s \[[ByteLength]], return
+1. If |duplex|.{{[[OutgoingMaxDatagramSize]]}} is less than |data|'s [=BufferSource/byte length=], return
    [=a promise resolved with=] undefined.
 1. Let |bytes| be a copy of bytes which |data| represents.
 1. Let |chunk| be (|bytes|, |timestamp|).
@@ -515,7 +541,7 @@ with |transport| to run the following steps:
     1. Set |count| to |count| + 1.
     1. The user agent MAY [=dequeue outgoing datagrams=] with |transport|,
        |writable| and |count|, and if it does, set |count| to 0.
-    1. If |bytes|'s length ≤ |maxSize|, then [=session/send a datagram=], with
+    1. If |bytes|'s length ≤ |maxSize|, then [=datagram/send=] a datagram, with
        |transport|.{{[[Session]]}} and |bytes|.
   1. If |count| is greater than 0, then [=dequeue outgoing datagrams=] with
      |transport|, |writable| and |count|.
@@ -531,6 +557,10 @@ The user agent MUST, for any {{WebTransport}} object whose
 subset (determined by [=send-order rules=]) of its associated {{WebTransportDatagramsWritable}}
 objects, and SHOULD do so as soon as reasonably possible whenever the
 algorithm can make progress.
+
+For each writable, the user agent MUST complete an invocation's parallel steps and
+all of its queued [=dequeue outgoing datagrams=] tasks before starting another
+invocation of [=sendDatagrams=] for that writable.
 
 Note: Writing datagrams while the transport's {{[[State]]}} is `"connecting"` is allowed. The
 datagrams are stored in {{[[OutgoingDatagramsQueue]]}}, and they can be discarded
@@ -808,13 +838,13 @@ To <dfn>pullDatagrams</dfn>, given a {{WebTransport}} object |transport|, run th
 
 <div algorithm>
 To <dfn>receiveDatagrams</dfn>, given a {{WebTransport}} object |transport|, run these steps:
-1. Let |timestamp| be a timestamp representing now.
+1. Let |datagrams| be |transport|.{{[[Datagrams]]}}.
 1. Let |queue| be |datagrams|.{{[[IncomingDatagramsQueue]]}}.
 1. Let |duration| be |datagrams|.{{[[IncomingDatagramsExpirationDuration]]}}.
 1. If |duration| is null, then set |duration| to an [=implementation-defined=] value.
 1. Let |session| be |transport|.{{[[Session]]}}.
-1. While there are [=session/receive a datagram|available incoming datagrams=] on |session|:
-  1. Let |datagram| be the result of [=session/receiving a datagram=] with |session| [=in parallel=].
+1. While there are [=datagram/receive|available incoming datagrams=] on |session|:
+  1. Let |datagram| be the result of [=datagram/receiving=] a datagram with |session| [=in parallel=].
   1. Let |timestamp| be a timestamp representing now.
   1. Let |chunk| be a (|datagram|, |timestamp|).
   1. [=queue/Enqueue=] |chunk| to |queue|.
@@ -992,6 +1022,9 @@ A {{WebTransport}} object has the following internal slots.
 
 ## Constructor ##  {#webtransport-constructor}
 
+A [=/request=] has an associated <dfn for="request">WebTransport object</dfn>, which is null
+unless set by the {{WebTransport/constructor()}} constructor.
+
 <div algorithm="webtransport-contructor">
 When the {{WebTransport/constructor()}} constructor is invoked, the user
 agent MUST run the following steps:
@@ -1025,8 +1058,8 @@ agent MUST run the following steps:
    [Section 3.1](https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-overview-11/#section-3.1).
 1. Let |headers| be a new {{Headers}} object [=Headers/filled=] with
    {{WebTransport/constructor(url, options)/options}}["{{WebTransportOptions/headers}}"].
-1. For each |header| of |headers|'s [=Headers/header list=], if [=ascii lowercase=] |header|'s
-   [=header/name=] is "`wt-available-protocols`", then [=throw=] a {{TypeError}}.
+1. For each |header| of |headers|'s [=Headers/header list=], if |header|'s [=header/name=] is a
+   [=byte-case-insensitive=] match for `WT-Available-Protocols`, then [=throw=] a {{TypeError}}.
 1. Let |anticipatedConcurrentIncomingUnidirectionalStreams| be {{WebTransport/constructor(url, options)/options}}'s
    {{WebTransportOptions/anticipatedConcurrentIncomingUnidirectionalStreams}}.
 1. Let |anticipatedConcurrentIncomingBidirectionalStreams| be {{WebTransport/constructor(url, options)/options}}'s
@@ -1034,7 +1067,8 @@ agent MUST run the following steps:
 1. Let |datagramsReadableType| be {{WebTransport/constructor(url, options)/options}}'s
    {{WebTransportOptions/datagramsReadableType}}.
 1. Let |incomingDatagrams| be a [=new=] {{ReadableStream}}.
-1. Let |transport| be a newly constructed {{WebTransport}} object, with:
+1. Let |transport| be [=this=].
+1. Initialize |transport|'s internal slots as follows:
     : {{[[SendStreams]]}}
     :: an empty [=ordered set=]
     : {{[[ReceiveStreams]]}}
@@ -1106,7 +1140,8 @@ agent MUST run the following steps:
    [=request/policy container=] is |client|'s
    [=environment settings object/policy container=], [=request/destination=] is "",
    [=request/origin=] is |origin|, [=request/WebTransport-hash list=] is
-   |serverCertificateHashes| and [=request/redirect mode=] is "error".
+   |serverCertificateHashes|, [=request/redirect mode=] is "error", and its
+   [=request/WebTransport object=] is |transport|.
 
    Note: Redirects are not followed. Network errors caused by redirection are intentionally
    indistinguishable from other network errors.  In cross-origin contexts, this would reveal
@@ -1134,14 +1169,14 @@ agent MUST run the following steps:
 1. [=Fetch=] |request|, with [=useParallelQueue=] set to true, and [=processResponse=]
    set to the following steps given a |response|:
     1. [=Process a WebTransport fetch response=] with |response| and |transport|.
-1. Return |transport|.
 
 </div>
 
 <div algorithm="obtain a WebTransport connection">
 To <dfn export>obtain a WebTransport connection</dfn>, given a [=network partition key=]
 |networkPartitionKey|, and a [=request=] |request|:
-  1. Let |transport| be the {{WebTransport}} object associated with |request|.
+  1. Let |transport| be |request|'s [=request/WebTransport object=].
+  1. [=Assert=]: |transport| is not null.
   1. Let |url| be |request|'s [=request/current URL=].
   1. Let |newConnection| be |transport|.{{[[NewConnection]]}}.
   1. Assert: |newConnection| is not "`no`", or |networkPartitionKey|[1] is neither
@@ -1203,7 +1238,7 @@ To <dfn>process a WebTransport fetch response</dfn>, given a [=/response=] |resp
   1. If the user agent supports more than one congestion control algorithm, choose one
      appropriate for |transport|'s {{[[CongestionControl]]}} for sending of data on this |connection|.
   1. [=Queue a network task=] with |transport| to run these steps:
-    1. Assert: [=this=]'s {{[[Datagrams]]}}'s {{[[OutgoingMaxDatagramSize]]}} is an integer.
+    1. Assert: |transport|.{{[[Datagrams]]}}.{{[[OutgoingMaxDatagramSize]]}} is an integer.
     1. If |transport|.{{[[State]]}} is not `"connecting"`:
       1. [=In parallel=], [=session/terminate=] |session|.
       1. Abort these steps.
@@ -1239,8 +1274,10 @@ these steps.
      stream=] in |session|.
   1. Let |internalStream| be the result of [=session/receiving a bidirectional stream=] from |session|.
   1. [=Queue a network task=] with |transport| to run these steps:
+    1. If |transport|.{{[[State]]}} is `"closed"` or `"failed"`,
+       [=reject=] |p| with an {{InvalidStateError}} and abort these steps.
     1. Let |stream| be the result of [=BidirectionalStream/creating=] a
-       {{WebTransportBidirectionalStream}} with |internalStream| and |transport|.
+       {{WebTransportBidirectionalStream}} with |internalStream|, |transport|, null, and 0.
     1. [=ReadableStream/Enqueue=] |stream| to |transport|.{{[[IncomingBidirectionalStreams]]}}.
     1. [=Resolve=] |p| with undefined.
 1. Return |p|.
@@ -1263,6 +1300,8 @@ these steps.
      [=session/receive an incoming unidirectional stream|available incoming unidirectional stream=] in |session|.
   1. Let |internalStream| be the result of [=session/receiving an incoming unidirectional stream=] from |session|.
   1. [=Queue a network task=] with |transport| to run these steps:
+    1. If |transport|.{{[[State]]}} is `"closed"` or `"failed"`,
+       [=reject=] |p| with an {{InvalidStateError}} and abort these steps.
     1. Let |stream| be the result of [=WebTransportReceiveStream/creating=] a {{WebTransportReceiveStream}} with
        |internalStream| and |transport|.
     1. [=ReadableStream/Enqueue=] |stream| to |transport|.{{[[IncomingUnidirectionalStreams]]}}.
@@ -1394,7 +1433,7 @@ the application will receive the number of streams it anticipates.
      1. Let |transport| be [=this=].
      1. Let |p| be a new promise.
      1. If |transport|.{{[[State]]}} is `"failed"`, [=reject=] |p| with an
-        {{InvalidStateError}} and abort these steps.
+        {{InvalidStateError}} and return |p|.
      1. Run the following steps [=in parallel=]:
          1. If |transport|.{{[[State]]}} is `"connecting"`, wait until it changes.
          1. If |transport|.{{[[State]]}} is `"failed"`, abort these steps after
@@ -1441,6 +1480,10 @@ the application will receive the number of streams it anticipates.
    1. If [=this=].{{[[State]]}} is `"closed"` or `"failed"`,
       return [=a promise rejected with=] an {{InvalidStateError}}.
    1. Let |transport| be [=this=].
+   1. Let |labelBytes| be the result of [=get a copy of the bytes held by the buffer source|getting a copy of the bytes held by the buffer source=]
+      |label|.
+   1. Let |contextBytes| be the result of [=get a copy of the bytes held by the buffer source|getting a copy of the bytes held by the buffer source=]
+      |context|.
    1. Let |p| be a new promise.
    1. Run the following steps [=in parallel=], but [=abort when=] |transport|'s
       {{[[State]]}} becomes `"closed"` or `"failed"`, and instead
@@ -1449,7 +1492,7 @@ the application will receive the number of streams it anticipates.
         following the process defined
         in [[!WEB-TRANSPORT-OVERVIEW]] [Section 4.1](https://datatracker.ietf.org/doc/html/draft-ietf-webtrans-overview#section-4.1)
         and the WebTransport protocol binding in use,
-        passing |label|, |context|, and |outputLength|.
+        passing |labelBytes|, |contextBytes|, and |outputLength|.
 
         Note: The process for generating the context
         that is passed to the TLS exporter interface
@@ -2331,7 +2374,6 @@ To <dfn for="WebTransportSendStream">close</dfn> a {{WebTransportSendStream}} |s
 
 1. Let |transport| be |stream|.{{WebTransportSendStream/[[Transport]]}}.
 1. Let |promise| be a new promise.
-1. [=set/Remove=] |stream| from |transport|.{{[[SendStreams]]}}.
 1. Set |stream|.{{[[PendingOperation]]}} to |promise|.
 1. Run the following steps [=in parallel=]:
   1. [=stream/Send=] FIN on |stream|.{{WebTransportSendStream/[[InternalStream]]}} and wait for the operation to
@@ -2339,6 +2381,7 @@ To <dfn for="WebTransportSendStream">close</dfn> a {{WebTransportSendStream}} |s
   1. Wait for |stream|.{{WebTransportSendStream/[[InternalStream]]}} to enter the "all data committed" state. [[!QUIC]]
   1. [=Queue a network task=] with |transport| to run these steps:
     1. Set |stream|.{{[[PendingOperation]]}} to null.
+    1. [=set/Remove=] |stream| from |transport|.{{[[SendStreams]]}}.
     1. [=Resolve=] |promise| with undefined.
 1. Return |promise|.
 
@@ -2372,10 +2415,10 @@ To <dfn for="WebTransportSendStream">abort</dfn> a {{WebTransportSendStream}} |s
 To <dfn for="WebTransportSendStream">abort all atomic write requests</dfn> on a {{WebTransportSendStream}} |stream|, run these steps:
   1. Let |writeRequests| be
      |stream|.<a href="https://streams.spec.whatwg.org/#writablestream-writerequests">writeRequests</a>.
-  1. Let |requestsToAbort| be [=stream=].{{WebTransportSendStream/[[AtomicWriteRequests]]}}.
+  1. Let |requestsToAbort| be |stream|.{{WebTransportSendStream/[[AtomicWriteRequests]]}}.
   1. If |writeRequests| [=list/contains=] a promise not in |requestsToAbort|, then
      [=WritableStream/error=] |stream| with {{AbortError}}, and abort these steps.
-  1. [=list/Empty=] [=stream=].{{WebTransportSendStream/[[AtomicWriteRequests]]}}.
+  1. Set |stream|.{{WebTransportSendStream/[[AtomicWriteRequests]]}} to an empty [=ordered set=].
   1. [=For each=] |promise| in |requestsToAbort|, [=reject=] |promise| with {{AbortError}}.
   1. [=In parallel=], [=for each=] |promise| in |requestsToAbort|, abort the
      [=stream/send|sending=] of bytes associated with |promise|.
@@ -2389,7 +2432,7 @@ Whenever a [=WebTransport stream=] associated with a {{WebTransportSendStream}} 
 [=stream-signal/receiving aborted=] signal from the server, run these steps:
 
 1. Let |transport| be |stream|.{{WebTransportSendStream/[[Transport]]}}.
-1. Let |code| be the application protocol error code attached to the [=stream-signal/receiving aborted=] signal.
+1. Let |code| be the application protocol error code attached to the [=stream-signal/receiving aborted=] signal, if available, or null otherwise.
 
    Note: Valid values of |code| are from 0 to 4294967295 inclusive. If the [=underlying connection=] is
    using HTTP/3, the code will be encoded to a number in [0x52e4a40fa8db, 0x52e5ac983162] as decribed in
@@ -2718,7 +2761,7 @@ Whenever a [=WebTransport stream=] associated with a {{WebTransportReceiveStream
 [=stream-signal/sending aborted=] signal from the server, run these steps:
 
 1. Let |transport| be |stream|.{{WebTransportReceiveStream/[[Transport]]}}.
-1. Let |code| be the application protocol error code attached to the [=stream-signal/sending aborted=] signal.
+1. Let |code| be the application protocol error code attached to the [=stream-signal/sending aborted=] signal, if available, or null otherwise.
 
    Note: Valid values of |code| are from 0 to 4294967295 inclusive. If the [=underlying connection=] is
    using HTTP/3, the code will be encoded to a number in [0x52e4a40fa8db, 0x52e5ac983162] as decribed in
@@ -2811,12 +2854,12 @@ A {{WebTransportBidirectionalStream}} has the following internal slots.
 <div algorithm="create a BidirectionalStream">
 To <dfn for=BidirectionalStream>create</dfn> a {{WebTransportBidirectionalStream}} with a
 [=bidirectional=] [=WebTransport stream=] |internalStream|, a {{WebTransport}}
-object |transport|, and a |sendOrder|, run these steps.
+object |transport|, a |sendGroup|, and a |sendOrder|, run these steps.
 
 1. Let |readable| be the result of [=WebTransportReceiveStream/creating=] a {{WebTransportReceiveStream}} with
    |internalStream| and |transport|.
 1. Let |writable| be the result of [=WebTransportSendStream/creating=] a {{WebTransportSendStream}} with
-   |internalStream|, |transport|, and |sendOrder|.
+   |internalStream|, |transport|, |sendGroup|, and |sendOrder|.
 1. Let |stream| be a [=new=] {{WebTransportBidirectionalStream}}, with:
     : {{WebTransportBidirectionalStream/[[Readable]]}}
     :: |readable|
@@ -2893,7 +2936,10 @@ interface WebTransportWriter : WritableStreamDefaultWriter {
    Note: This does not guarantee delivery in the event that a connection fails,
    only when a stream has [=stream/abort sending|aborted sending=].
 
-   When {{commit}} is called for |stream|, the user agent MUST run the following steps:
+   When {{commit}} is called, the user agent MUST run the following steps:
+   1. Let |stream| be
+      [=this=].<a href="https://streams.spec.whatwg.org/#writablestreamdefaultwriter-stream">stream</a>.
+   1. If |stream| is undefined, [=throw=] a {{TypeError}}.
    1. Set |stream|.{{WebTransportSendStream/[[CommittedOffset]]}}
       to the value of |stream|.{{WebTransportSendStream/[[BytesWritten]]}}.
 
@@ -3006,7 +3052,7 @@ Their [=deserialization steps=], given |serialized| and |value|, are:
 
 1. Run the {{DOMException}} [=deserialization steps=] given |serialized| and |value|.
 1. Set |value|.{{WebTransportError/[[Source]]}} to |serialized|.`[[Source]]`.
-1. Set |value|.{{WebTransportError/[[StreamErrorCode]]}} |serialized|.`[[StreamErrorCode]]`.
+1. Set |value|.{{WebTransportError/[[StreamErrorCode]]}} to |serialized|.`[[StreamErrorCode]]`.
 
 </div>
 
