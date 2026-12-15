@@ -3571,34 +3571,16 @@ async function receiveDatagrams(url) {
 
 *This section is non-normative.*
 
-As {{WebTransport/datagrams}} are [=readable byte streams=], you can acquire a
-[=BYOB reader=] for them, which allows more precise control over buffer allocation
-in order to avoid copies. This example reads the datagram into a 64 kibibytes memory buffer.
+Set {{WebTransportOptions/datagramsReadableType}} to `"bytes"` to use a
+[=BYOB reader=] on {{WebTransportDatagramDuplexStream/readable}}.
+This example reads one non-empty datagram into a 64 KiB buffer.
 
 <pre class="example" highlight="js">
-const wt = new WebTransport(url);
-
-for await (const datagram of wt.datagrams.readable) {
-  const reader = datagram.getReader({ mode: "byob" });
-
-  let array_buffer = new ArrayBuffer(65536);
-  const buffer = await readInto(array_buffer);
-}
-
-async function readInto(buffer) {
-  let offset = 0;
-
-  while (offset < buffer.byteLength) {
-    const {value: view, done} = await reader.read(
-        new Uint8Array(buffer, offset, buffer.byteLength - offset));
-    buffer = view.buffer;
-    if (done) {
-      break;
-    }
-    offset += view.byteLength;
-  }
-
-  return buffer;
+const wt = new WebTransport(url, { datagramsReadableType: "bytes" });
+const reader = wt.datagrams.readable.getReader({ mode: "byob" });
+const { value: datagram, done } = await reader.read(new Uint8Array(65536));
+if (!done) {
+  // Process the datagram
 }
 </pre>
 
@@ -3708,9 +3690,9 @@ const { value: recv_stream, done } = await reader.read();
 const byob_reader = recv_stream.getReader({ mode: "byob" });
 
 let array_buffer = new ArrayBuffer(1024);
-const buffer = await readInto(array_buffer);
+const buffer = await readInto(byob_reader, array_buffer);
 
-async function readInto(buffer) {
+async function readInto(reader, buffer) {
   let offset = 0;
 
   while (offset < buffer.byteLength) {
