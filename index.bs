@@ -2181,14 +2181,12 @@ The {{WebTransportSendStream}}'s [=transfer steps=] and
      1. Let |transport| be [=this=].{{WebTransportSendStream/[[Transport]]}}.
      1. Let |p| be a new promise.
      1. Run the following steps [=in parallel=]:
-         1. Let |gatheredStats| be the [=list=] of stats specific to [=this=]
-            {{WebTransportSendStream}} needed to populate the
-            [=dictionary members=] of {{WebTransportSendStreamStats}} accurately.
+         1. Let |gatheredStats| be a [=map=] of {{WebTransportSendStreamStats}} member names to their collected values for [=this=] stream.
          1. [=Queue a network task=] with |transport| to run the following steps:
            1. Let |stats| be a [=new=] {{WebTransportSendStreamStats}} object.
-           1. For each [=dictionary members|member=] |member| of |stats| that
-               the user agent [=chooses to expose=], [=map/set=] |member| to
-               the corresponding [=map/entries|entry=] in |gatheredStats|.
+           1. For each [=dictionary members|member=] of {{WebTransportSendStreamStats}} that
+               the user agent [=chooses to expose=], let |name| be the name of that member
+               and [=map/set=] |stats|[|name|] to |gatheredStats|[|name|].
            1. [=Resolve=] |p| with |stats|.
      1. Return |p|.
 
@@ -2611,14 +2609,12 @@ The {{WebTransportReceiveStream}}'s [=transfer steps=] and
      1. Let |transport| be [=this=].{{WebTransportReceiveStream/[[Transport]]}}.
      1. Let |p| be a new promise.
      1. Run the following steps [=in parallel=]:
-         1. Let |gatheredStats| be the [=list=] of stats specific to [=this=]
-            {{WebTransportReceiveStream}} needed to populate the
-            [=dictionary members=] of {{WebTransportReceiveStreamStats}} accurately.
+         1. Let |gatheredStats| be a [=map=] of {{WebTransportReceiveStreamStats}} member names to their collected values for [=this=] stream.
          1. [=Queue a network task=] with |transport| to run the following steps:
            1. Let |stats| be a [=new=] {{WebTransportReceiveStreamStats}} object.
-           1. For each [=dictionary members|member=] |member| of |stats| that
-               the user agent [=chooses to expose=], [=map/set=] |member| to
-               the corresponding [=map/entries|entry=] in |gatheredStats|.
+           1. For each [=dictionary members|member=] of {{WebTransportReceiveStreamStats}} that
+               the user agent [=chooses to expose=], let |name| be the name of that member
+               and [=map/set=] |stats|[|name|] to |gatheredStats|[|name|].
            1. [=Resolve=] |p| with |stats|.
      1. Return |p|.
 
